@@ -7914,8 +7914,18 @@ pavement=position;`),p.fragmentShader=`varying vec3 pavement;
       vec2 yarn=vec2(dot(paperAt,vec3(91.,231.,79.)), dot(paperAt,vec3(67.,49.,-119.)));
       float textureWeight=1.-smoothstep(1.,4.,length(fwidth(yarn)));
       float hatch=sin(yarn.x+1.7*sin(yarn.y))*cos(.35*yarn.x-.7*yarn.y)*textureWeight;
-      float band=smoothstep(-.09,.01,lightAt+.066*hatch);
-      float shine=smoothstep(.60,.67,lightAt+.042*hatch);
+      // The full-strength crosshatch cuts a serrated line across the small
+      // portraits. Keep the weave, but soften the light terminator on skin.
+      ${n==="street"?`
+       float warm=smoothstep(.18,.48,baseInk.r)*smoothstep(.045,.17,baseInk.g)*
+         smoothstep(.013,.095,baseInk.b)*(1.-smoothstep(.38,.64,baseInk.b));
+       hatch*=mix(.53,.064,warm);
+       float band=smoothstep(-.107-.137*warm,.017+.137*warm,lightAt+.036*hatch);
+       float shine=smoothstep(.57-.11*warm,.68+.12*warm,lightAt+.03*hatch);
+      `:`
+       float band=smoothstep(-.09,.01,lightAt+.066*hatch);
+       float shine=smoothstep(.60,.67,lightAt+.042*hatch);
+      `}
       float rim=smoothstep(.32,.50,lightAt)*(1.-smoothstep(.30,.63,edge));
       vec3 wash=mix(vec3(.115,.093,.16),vec3(.34,.31,.28),band);
       outgoingLight=outgoingLight*mix(.70,.85,band)+baseInk*wash;
